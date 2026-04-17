@@ -1,0 +1,9 @@
+{
+  "id": "emanate",
+  "name": "Emanate",
+  "version": "0.1.0",
+  "minAppVersion": "1.0.0",
+  "description": "Version control and backup for Obsidian vaults via Nostr relays",
+  "author": "",
+  "isDesktopOnly": false
+}

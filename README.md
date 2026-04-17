@@ -4,7 +4,7 @@ An Obsidian plugin that turns your vault into a Nostr client. Publish notes, rea
 
 ## What it does
 
-**Publish** — Write a note in Obsidian, publish it as a Nostr event. Supports both short-form (kind 1) and long-form (kind 30023). Wikilinks in your notes resolve automatically: published notes become `nostr:` event links, unresolved links become topic tags. Auto-snapshot saves versions at a configurable interval with git-like event chaining.
+**Publish** — Write a note in Obsidian, publish it as a Nostr event. Uses kind 1. Wikilinks in your notes resolve automatically: published notes become `nostr:` event links, unresolved links become topic tags. Auto-snapshot saves versions at a configurable interval with git-like event chaining.
 
 **Read** — Subscribe to Nostr relays and browse a live feed with filters (All, Timeline, Mentions, Global). Ingested events materialize as vault markdown files, organized into nested topic folders by an optional AI categorizer. Every folder gets an auto-generated `index.md` with one-line abstracts.
 
@@ -21,7 +21,7 @@ An Obsidian plugin that turns your vault into a Nostr client. Publish notes, rea
 - Auto-snapshot with configurable delay
 - NIP-65 relay list management (inbox/outbox per relay)
 - NIP-17 private DMs with three-layer gift-wrap encryption
-- NIP-49 ncryptsec encrypted key storage (password-protected private keys)
+- Local nsec/hex private key storage with direct signing
 - AI-powered event categorization (GLM, Anthropic, OpenAI) into nested topic folders
 - Auto-generated folder index files with LLM-written abstracts
 - Direct WebSocket relay communication (no SimplePool dependency)
@@ -51,9 +51,9 @@ npm run test:watch   # watch tests
 
 Configure in Obsidian Settings → Emanate:
 
-- **Keypair** — Generate, import (nsec/hex/ncryptsec), or clear. Private key stored as NIP-49 ncryptsec (password-encrypted).
+- **Keypair** — Generate, import (nsec/hex), or clear. Private key is stored locally and used directly for signing.
 - **Relays** — Add relays with inbox/outbox toggles. Published as NIP-65 kind 10002 events.
-- **Default kind** — Kind 1 (short-form) or kind 30023 (long-form).
+- **Event kind** — Kind 1.
 - **Auto-snapshot** — Enable/disable with configurable delay.
 - **Materialization** — Choose folder for ingested events. Toggle auto-materialize.
 - **AI filter** — Enable LLM categorization, choose provider, customize prompt.
@@ -64,7 +64,7 @@ Configure in Obsidian Settings → Emanate:
 src/
   main.ts            Plugin lifecycle, publish flow, materialization queue
   events.ts          Nostr event templates
-  signer.ts          Local key signing + NIP-07 support + session key cache
+  signer.ts          Local key signing helpers
   relay.ts           Publishing via direct WebSocket
   relay-query.ts     Direct WebSocket query/subscribe/publish primitives
   store.ts           SQLite storage (sql.js WASM)
@@ -83,7 +83,6 @@ src/
   nip19-resolver.ts  NIP-19 entity resolver
   resolve-modal.ts   Entity resolution modal
   settings.ts        Settings tab + relay config helpers
-  password-modal.ts  Encryption password prompts
   relay-status.ts    Relay connectivity testing (NIP-11)
 ```
 
